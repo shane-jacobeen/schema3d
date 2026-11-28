@@ -140,6 +140,20 @@ export function useTableAppearance({
     [segments, isView]
   );
 
+  // Views render open-ended, so they get a capped invisible mesh for clicks.
+  const viewHitGeometry = useMemo(
+    () =>
+      isView
+        ? new THREE.CylinderGeometry(
+            TABLE_RADIUS,
+            TABLE_RADIUS,
+            TABLE_HEIGHT,
+            segments
+          )
+        : null,
+    [segments, isView]
+  );
+
   const edgesGeometry = useMemo(
     () => new THREE.EdgesGeometry(cylinderGeometry),
     [cylinderGeometry]
@@ -181,6 +195,7 @@ export function useTableAppearance({
     emissiveIntensity,
     dimmedColor,
     cylinderGeometry,
+    viewHitGeometry,
     edgesGeometry,
     edgeTubes,
     edgeColor,
