@@ -6,6 +6,7 @@ import { EDGE_TUBE_RADIUS } from "../../constants";
 import { useTableDrag } from "./use-table-drag";
 import { useTableLayoutAnimation } from "./use-table-layout-animation";
 import { useTableAppearance } from "./use-table-appearance";
+import { TABLE_HIT_TARGET_USER_DATA } from "./table-utils";
 
 export const Table3D = memo(function Table3D({
   table,
@@ -63,6 +64,7 @@ export const Table3D = memo(function Table3D({
     emissiveIntensity,
     dimmedColor,
     cylinderGeometry,
+    viewHitGeometry,
     edgesGeometry,
     edgeTubes,
     edgeColor,
@@ -83,7 +85,13 @@ export const Table3D = memo(function Table3D({
 
   return (
     <group ref={groupRef} position={table.position}>
-      <mesh ref={meshRef} geometry={cylinderGeometry} {...meshPointerHandlers}>
+      <mesh
+        ref={meshRef}
+        geometry={cylinderGeometry}
+        {...(viewHitGeometry
+          ? {}
+          : { ...meshPointerHandlers, userData: TABLE_HIT_TARGET_USER_DATA })}
+      >
         <meshStandardMaterial
           color={isDimmed ? dimmedColor : table.color}
           emissive={isDimmed ? dimmedColor : table.color}
@@ -94,6 +102,15 @@ export const Table3D = memo(function Table3D({
           opacity={opacity}
           side={THREE.DoubleSide}
         />
+        {viewHitGeometry && (
+          <mesh
+            geometry={viewHitGeometry}
+            userData={TABLE_HIT_TARGET_USER_DATA}
+            {...meshPointerHandlers}
+          >
+            <meshBasicMaterial visible={false} />
+          </mesh>
+        )}
       </mesh>
       {simplifiedRendering ? (
         <lineSegments geometry={edgesGeometry}>
@@ -162,6 +179,8 @@ export const Table3D = memo(function Table3D({
           outlineWidth={0.02}
           outlineColor="#000000"
           fillOpacity={1}
+          userData={TABLE_HIT_TARGET_USER_DATA}
+          {...meshPointerHandlers}
         >
           {table.name}
         </Text>

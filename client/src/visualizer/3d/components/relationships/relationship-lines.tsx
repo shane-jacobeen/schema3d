@@ -21,6 +21,7 @@ import {
   CardinalityNotation,
 } from "../../index";
 import { buildRelationshipGraph } from "../../utils/build-relationship-graph";
+import { isTableUnderPointer } from "../tables/table-utils";
 
 export function RelationshipLines({
   schema,
@@ -106,6 +107,7 @@ function RelationshipLine({
   const labelOffsetRef = useRef(0.3);
   const labelHoverScaleRef = useRef(1);
   const currentLineWidthRef = useRef(lineWidth);
+  const isTubeHoveredRef = useRef(false);
   const { camera } = useThree();
 
   // Initial points for DreiLine (only computed once per relationship)
@@ -158,8 +160,13 @@ function RelationshipLine({
     },
   });
 
+  // The hit tube is wider than the visible line, so a table under the
+  // pointer takes the event and the tube lets it pass.
   const handleClick = useCallback(
     (e: ThreeEvent<MouseEvent>) => {
+      if (isTableUnderPointer(e.intersections)) {
+        return;
+      }
       e.stopPropagation();
       if (isClick() && onSelect) {
         onSelect(relationship);
@@ -170,7 +177,11 @@ function RelationshipLine({
 
   const handlePointerOver = useCallback(
     (e: ThreeEvent<PointerEvent>) => {
+      if (isTableUnderPointer(e.intersections)) {
+        return;
+      }
       e.stopPropagation();
+      isTubeHoveredRef.current = true;
       if (onHover) {
         onHover(relationship);
       }
@@ -180,6 +191,10 @@ function RelationshipLine({
   );
 
   const handlePointerOut = useCallback(() => {
+    if (!isTubeHoveredRef.current) {
+      return;
+    }
+    isTubeHoveredRef.current = false;
     if (onHover) {
       onHover(null);
     }
@@ -333,13 +348,22 @@ function RelationshipLine({
         geometry={tubeGeometry}
         onClick={handleClick}
         onPointerDown={(e) => {
+          if (isTableUnderPointer(e.intersections)) {
+            return;
+          }
           e.stopPropagation();
           begin(e);
         }}
         onPointerUp={(e) => {
+          if (isTableUnderPointer(e.intersections)) {
+            return;
+          }
           e.stopPropagation();
         }}
         onPointerCancel={(e) => {
+          if (isTableUnderPointer(e.intersections)) {
+            return;
+          }
           e.stopPropagation();
         }}
         onPointerOver={handlePointerOver}

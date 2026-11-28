@@ -81,3 +81,22 @@ export function isTableInRelationship(
     relationship.fromTable === table.name || relationship.toTable === table.name
   );
 }
+
+/**
+ * userData that marks a mesh as a table pointer target.
+ */
+export const TABLE_HIT_TARGET_USER_DATA = { tableHitTarget: true } as const;
+
+/**
+ * True when a table pointer target is among the pointer intersections.
+ * Other hit targets yield to the table so a click on a table selects it.
+ */
+export function isTableUnderPointer(
+  intersections: ReadonlyArray<{
+    object: { userData: Record<string, unknown> };
+  }>
+): boolean {
+  return intersections.some(
+    (hit) => hit.object.userData.tableHitTarget === true
+  );
+}
