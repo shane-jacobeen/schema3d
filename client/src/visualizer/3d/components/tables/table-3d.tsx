@@ -83,14 +83,17 @@ export const Table3D = memo(function Table3D({
     isRelationshipHighlighted,
   });
 
+  const tableHitProps = {
+    ...meshPointerHandlers,
+    userData: TABLE_HIT_TARGET_USER_DATA,
+  };
+
   return (
     <group ref={groupRef} position={table.position}>
       <mesh
         ref={meshRef}
         geometry={cylinderGeometry}
-        {...(viewHitGeometry
-          ? {}
-          : { ...meshPointerHandlers, userData: TABLE_HIT_TARGET_USER_DATA })}
+        {...(viewHitGeometry ? {} : tableHitProps)}
       >
         <meshStandardMaterial
           color={isDimmed ? dimmedColor : table.color}
@@ -103,11 +106,7 @@ export const Table3D = memo(function Table3D({
           side={THREE.DoubleSide}
         />
         {viewHitGeometry && (
-          <mesh
-            geometry={viewHitGeometry}
-            userData={TABLE_HIT_TARGET_USER_DATA}
-            {...meshPointerHandlers}
-          >
+          <mesh geometry={viewHitGeometry} {...tableHitProps}>
             <meshBasicMaterial visible={false} />
           </mesh>
         )}
@@ -179,8 +178,7 @@ export const Table3D = memo(function Table3D({
           outlineWidth={0.02}
           outlineColor="#000000"
           fillOpacity={1}
-          userData={TABLE_HIT_TARGET_USER_DATA}
-          {...meshPointerHandlers}
+          {...tableHitProps}
         >
           {table.name}
         </Text>

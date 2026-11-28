@@ -190,6 +190,15 @@ function RelationshipLine({
     [onHover, relationship]
   );
 
+  const stopUnlessTableUnderPointer = useCallback(
+    (e: ThreeEvent<PointerEvent>) => {
+      if (!isTableUnderPointer(e.intersections)) {
+        e.stopPropagation();
+      }
+    },
+    []
+  );
+
   const handlePointerOut = useCallback(() => {
     if (!isTubeHoveredRef.current) {
       return;
@@ -354,18 +363,8 @@ function RelationshipLine({
           e.stopPropagation();
           begin(e);
         }}
-        onPointerUp={(e) => {
-          if (isTableUnderPointer(e.intersections)) {
-            return;
-          }
-          e.stopPropagation();
-        }}
-        onPointerCancel={(e) => {
-          if (isTableUnderPointer(e.intersections)) {
-            return;
-          }
-          e.stopPropagation();
-        }}
+        onPointerUp={stopUnlessTableUnderPointer}
+        onPointerCancel={stopUnlessTableUnderPointer}
         onPointerOver={handlePointerOver}
         onPointerOut={handlePointerOut}
       >
