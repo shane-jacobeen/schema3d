@@ -55,6 +55,7 @@ export default tseslint.config(
             "renderOrder",
             "depthTest",
             "depthWrite",
+            "userData",
           ],
         },
       ],
